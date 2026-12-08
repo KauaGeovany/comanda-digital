@@ -1,6 +1,7 @@
 package br.com.bomefit.comandadigital.service;
 
 import br.com.bomefit.comandadigital.dto.catalogo.CustoResponse;
+import br.com.bomefit.comandadigital.dto.catalogo.FichaTecnicaRequest;
 import br.com.bomefit.comandadigital.dto.catalogo.PratoRequest;
 import br.com.bomefit.comandadigital.model.entity.*;
 import br.com.bomefit.comandadigital.model.enums.*;
