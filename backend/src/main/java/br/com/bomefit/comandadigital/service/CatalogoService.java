@@ -90,17 +90,21 @@ public class CatalogoService {
     }
 
     @Transactional
-    public PratoResumoResponse criarPrato(PratoRequest request) {
+    public PratoResumoResponse criarPrato(PratoRequest request, FichaTecnicaRequest fichaRequest) {
+        if (fichaRequest == null || fichaRequest.itens() == null || fichaRequest.itens().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                "A ficha técnica é obrigatória e precisa ter pelo menos um ingrediente.");
+        }
         Categoria categoria = categoriaRepository.findById(request.categoriaId())
             .filter(c -> c.getStatus() == StatusRegistro.ATIVO)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Categoria ativa não encontrada."));
         Prato prato = new Prato();
         prato.setCategoria(categoria);
         aplicar(prato, request);
-        if (request.status() == StatusPrato.ATIVO) {
-            throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "Cadastre a ficha técnica antes de ativar o prato.");
-        }
-        return pratoResponse(pratoRepository.save(prato));
+        prato = pratoRepository.saveAndFlush(prato);
+        // A ficha é persistida na mesma transação: qualquer erro desfaz também a criação do prato.
+        salvarFicha(prato.getId(), fichaRequest);
+        return pratoResponse(prato);
     }
 
     @Transactional

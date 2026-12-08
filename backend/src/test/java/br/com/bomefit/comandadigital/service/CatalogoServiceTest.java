@@ -1,6 +1,7 @@
 package br.com.bomefit.comandadigital.service;
 
 import br.com.bomefit.comandadigital.dto.catalogo.CustoResponse;
+import br.com.bomefit.comandadigital.dto.catalogo.FichaTecnicaRequest;
 import br.com.bomefit.comandadigital.dto.catalogo.PratoRequest;
 import br.com.bomefit.comandadigital.model.entity.*;
 import br.com.bomefit.comandadigital.model.enums.*;
@@ -72,16 +73,18 @@ class CatalogoServiceTest {
     }
 
     @Test
-    @DisplayName("RN01: Não deve permitir criar prato já direto como ATIVO sem ficha cadastrada")
-    void testRN01_CriarPratoDiretoAtivo_LancaExcecao() {
+    @DisplayName("RN01: Não deve criar prato sem ao menos um ingrediente na ficha técnica")
+    void testRN01_CriarPratoSemFicha_LancaExcecao() {
         PratoRequest request = new PratoRequest(
-            1L, "Prato Sem Ficha", "Desc", "url", new BigDecimal("30.00"), 15, StatusPrato.ATIVO
+            1L, "Prato Sem Ficha", "Desc", "url", new BigDecimal("30.00"), 15, StatusPrato.INATIVO
         );
-        when(categoriaRepository.findById(1L)).thenReturn(Optional.of(categoria));
+        FichaTecnicaRequest fichaVazia = new FichaTecnicaRequest(1, "", java.util.List.of());
 
-        ResponseStatusException ex = assertThrows(ResponseStatusException.class, () -> catalogoService.criarPrato(request));
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+            () -> catalogoService.criarPrato(request, fichaVazia));
         assertEquals(422, ex.getStatusCode().value());
         assertTrue(ex.getReason().contains("ficha técnica"));
+        verifyNoInteractions(pratoRepository);
     }
 
     @Test

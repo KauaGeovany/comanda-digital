@@ -24,7 +24,9 @@ public class PratoController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PratoResumoResponse criar(@Valid @RequestBody PratoRequest request) { return catalogoService.criarPrato(request); }
+    public PratoResumoResponse criar(@Valid @RequestBody PratoComFichaRequest request) {
+        return catalogoService.criarPrato(request.prato(), request.ficha());
+    }
 
     @PutMapping("/{id}")
     public PratoResumoResponse atualizar(@PathVariable Long id, @Valid @RequestBody PratoRequest request) {
