@@ -1,79 +1,137 @@
-# Bom e Fit · Comanda Digital
+# Bom e Fit — Comanda Digital
 
-Aplicação acadêmica de comanda digital para dark kitchen, guiada pelo SRS Comanda Digital v3.2. O repositório contém o frontend Angular, API Spring Boot e persistência MySQL.
+Sistema de comanda digital desenvolvido para o **Bom e Fit**, com foco na organização de pedidos e na gestão das operações de uma dark kitchen.
 
-## URLs do Sistema em Produção (Deploy em Nuvem)
+A proposta é reunir em uma única aplicação a experiência de compra do cliente e as ferramentas necessárias para administrar o negócio, desde o cardápio e os pedidos até o estoque, fornecedores e acompanhamento dos resultados.
 
-- **API REST (Render):** `https://comanda-digital-plko.onrender.com/api`
-- **Health Check:** `https://comanda-digital-plko.onrender.com/api/health`
-- **Swagger / OpenAPI:** `https://comanda-digital-plko.onrender.com/swagger-ui.html`
-- **Banco de Dados (Railway):** MySQL 8.4 gerenciado com migrations Flyway (V1, V2, V3)
-- **Frontend (Cloudflare Pages):** `https://comanda-digital-b0u.pages.dev`
+## Acesse o sistema
 
-## Stack
+- **Aplicação:** https://comanda-digital-b0u.pages.dev
+- **API:** https://comanda-digital-plko.onrender.com/api
+- **Documentação da API:** https://comanda-digital-plko.onrender.com/swagger-ui.html
+- **Status da API:** https://comanda-digital-plko.onrender.com/api/health
 
-- Angular 22.2, TypeScript, Router, HttpClient, Chart.js 4 carregado sob demanda no dashboard.
-- Java 17, Spring Boot 3.5, Spring Security/JWT, Spring Data JPA, Bean Validation.
-- MySQL 8.4, Flyway e Swagger/OpenAPI em `/swagger-ui.html`.
+O frontend e a API possuem ambientes publicados. A disponibilidade do ambiente não substitui a validação individual de todos os fluxos da aplicação.
 
-## Rodar com Docker Compose
+## O que o sistema oferece
 
-Requer Docker Engine/Desktop com Compose.
+### Experiência do cliente
+- Consulta ao cardápio e visualização dos detalhes dos pratos.
+- Carrinho com controle de quantidades e observações por item.
+- Cadastro e autenticação de clientes.
+- Finalização de pedidos com fluxo de pagamento simulado.
+- Acompanhamento e histórico de pedidos.
 
-1. Copie `.env.example` para `.env`, troque as senhas e gere `JWT_SECRET` com `node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`.
-2. Execute `docker compose up --build` na raiz.
-3. Acesse o frontend em `http://localhost:4200`; API em `http://localhost:8080/api`; Swagger em `http://localhost:8080/swagger-ui.html`.
+### Gestão do negócio
+- Administração de categorias, pratos e fichas técnicas.
+- Cálculo de custo por porção e indicador de food cost.
+- Controle de ingredientes, saldos, entradas e perdas.
+- Cadastro de fornecedores e comparação de preços.
+- Registro e acompanhamento de compras.
 
-O Compose inicia MySQL e aguarda o health check antes da API. Flyway cria o schema e os dados iniciais. O MySQL persiste no volume `mysql_data`; `docker compose down -v` remove o volume e seus dados.
+### Operação e acompanhamento
+- Painel de pedidos para acompanhamento da produção.
+- Atualização das etapas do pedido.
+- Indicadores de vendas, pedidos e desempenho.
+- Alertas de estoque mínimo.
+- Acesso organizado por perfil de usuário: administrador, gerente, cozinheiro e cliente.
 
-## Desenvolvimento local fora dos containers
+> **Observação:** o checkout utiliza pagamento simulado. O projeto não possui integração com gateway de pagamento ou serviço externo de logística.
 
-Requer Node.js 24, Java 17 e MySQL 8.4. O Maven Wrapper do backend baixa a versão fixada do Maven na primeira execução.
+## Tecnologias utilizadas
 
-1. Inicie MySQL (`docker compose up -d mysql`) ou uma instância compatível.
-2. Configure no processo Java `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_SECRET` e `FRONTEND_URL`. O Spring não lê `.env` automaticamente.
-3. Na pasta `backend`, execute `./mvnw spring-boot:run` (Linux/macOS) ou `./mvnw.cmd spring-boot:run` (Windows).
-4. Na raiz, execute `npm ci` e `npm start`.
+O projeto utiliza uma arquitetura com frontend, API e banco de dados separados.
 
-O segredo JWT deve ser Base64 com pelo menos 32 bytes. O valor em `.env.example` é um marcador inválido até ser substituído. `.env` é ignorado pelo Git.
+| Camada | Tecnologias |
+|---|---|
+| Frontend | Angular, TypeScript e Chart.js |
+| Backend | Java 17 e Spring Boot |
+| Banco de dados | MySQL 8.4 |
+| Segurança | Spring Security e autenticação JWT |
+| Persistência e versionamento | Spring Data JPA e Flyway |
+| Documentação da API | Swagger / OpenAPI |
+| Execução local | Docker Compose |
 
-Para rodar a suite completa de testes automatizados (19 testes unitários cobrindo as regras de negócio RN01 a RN10):
+## Como executar localmente
+
+### Opção 1 — Docker Compose
+
+É necessário ter o Docker instalado e em execução.
+
+1. Clone o repositório:
+   ```bash
+   git clone https://github.com/KauaGeovany/comanda-digital.git
+   cd comanda-digital
+   ```
+2. Copie o arquivo `.env.example` para `.env` e configure os valores de ambiente, incluindo uma chave JWT própria.
+3. Inicie os serviços:
+   ```bash
+   docker compose up --build
+   ```
+
+Após a inicialização:
+- Frontend: http://localhost:4200
+- API: http://localhost:8080/api
+- Swagger: http://localhost:8080/swagger-ui.html
+
+O banco utiliza um volume Docker para persistir os dados. **Atenção:** o comando `docker compose down -v` também remove esse volume e os dados armazenados nele.
+
+### Opção 2 — Desenvolvimento separado
+
+Para executar os componentes fora dos containers, tenha Node.js 24, Java 17 e uma instância MySQL 8.4 disponíveis.
+
+1. Inicie o MySQL e configure as variáveis de ambiente utilizadas pela API, conforme o arquivo `.env.example`.
+2. No diretório `backend`, inicie a API:
+   ```bash
+   # Linux / macOS
+   ./mvnw spring-boot:run
+
+   # Windows
+   .\mvnw.cmd spring-boot:run
+   ```
+3. Na raiz do projeto, instale as dependências e inicie o frontend:
+   ```bash
+   npm ci
+   npm start
+   ```
+
+O frontend ficará disponível em http://localhost:4200. A API utiliza as configurações de banco, autenticação e endereço do frontend definidas no ambiente Java.
+
+## Testes
+
+Os testes automatizados do backend podem ser executados a partir da pasta `backend`:
+
 ```bash
-# Na pasta backend
-./mvnw test       # Linux/macOS
-.\mvnw.cmd test   # Windows
+# Linux / macOS
+./mvnw test
+
+# Windows
+.\mvnw.cmd test
 ```
 
-Para empacotar sem executar testes, use `./mvnw -DskipTests package` (ou `./mvnw.cmd -DskipTests package` no Windows).
+## Estrutura do projeto
 
-## Roteiro do Vídeo Pitch
-
-Consulte [docs/ROTEIRO_VIDEO_PITCH.md](docs/ROTEIRO_VIDEO_PITCH.md) para o roteiro oficial de 5 minutos, estruturado de acordo com a Seção 9.3 do SRS (3m30s de demonstração funcional + 1m30s de arquitetura e deploy).
-
-## Demonstração local
-
-- Login seed: `admin@email.com` / `senha123`.
-- Seed: categorias, ingredientes, seis pratos/fichas e saldos iniciais.
-- Troque/remova a senha de demonstração antes de expor a aplicação publicamente.
-
-## Funcionalidades implementadas no código
-
-Cardápio e detalhes públicos, carrinho com observações, cadastro/login, checkout simulado, acompanhamento e histórico de pedidos; RBAC com quatro perfis; administração de cardápio e fichas técnicas com custo/food cost; pedidos e cozinha com transições, paginação e filtros; estoque e movimentações; fornecedores, catálogo, cotação e histórico de preços; compras com vários itens; dashboard com indicadores e gráficos.
-
-Consulte [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) para o mapeamento requisito a requisito, decisões e limitações de validação. Frontend e API já compilaram; a API passou por smoke check com MySQL local descartável. Compose/containers e deploy público ainda não foram validados. O bundle inicial Angular tem 439,81 kB; Chart.js fica em chunk carregado sob demanda.
+- `src/` — aplicação frontend.
+- `backend/` — API e regras de negócio.
+- `docs/` — documentação e materiais do projeto.
+- `compose.yaml` — configuração para execução com Docker Compose.
+- `PROJECT_CONTEXT.md` — visão técnica detalhada, requisitos, decisões e limitações conhecidas.
 
 ## Modelo de dados
 
+O diagrama abaixo apresenta as principais entidades e seus relacionamentos no banco de dados.
+
 ![Diagrama entidade-relacionamento da Comanda Digital](docs/DER_Comanda_Digital.svg)
 
-Fonte editável do diagrama: [Mermaid](docs/DER_Comanda_Digital.mmd). O DER representa as entidades e chaves estrangeiras definidas na migration inicial.
+- [Arquivo Mermaid editável](docs/DER_Comanda_Digital.mmd)
 
-## Estrutura
+## Documentação complementar
 
-- `src/`: aplicação Angular.
-- `backend/src/main/java`: controllers, services, repositories, entities e DTOs.
-- `backend/src/main/resources/db/migration`: schema e seed Flyway.
-- `compose.yaml`, `Dockerfile`, `backend/Dockerfile`, `deploy/`: imagens e configuração Nginx.
-- `PROJECT_CONTEXT.md`: contexto detalhado e próximos passos.
+- [Roteiro do vídeo de apresentação](docs/ROTEIRO_VIDEO_PITCH.md)
+- [Contexto técnico e acompanhamento dos requisitos](PROJECT_CONTEXT.md)
 
-Não há URL pública de produção ainda; não publique links até realizar e validar o deploy.
+## Sobre o projeto
+
+O Bom e Fit — Comanda Digital é um projeto acadêmico orientado pelo documento de requisitos SRS Comanda Digital v3.2. Seu desenvolvimento envolve conceitos de desenvolvimento web, integração entre sistemas, modelagem de dados, segurança, regras de negócio e organização de processos.
+
+O objetivo é demonstrar uma solução integrada para apoiar a rotina de uma operação de alimentação, mantendo a experiência do cliente e a gestão interna em um mesmo sistema.
